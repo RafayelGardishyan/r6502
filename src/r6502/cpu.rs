@@ -480,6 +480,63 @@ impl CPU {
 
                 self.finalise_execution();
             }
+            Instruction::CMP => {
+                assert_eq!(self.exec_cycle, 0);
+
+                let val = bus.read(self.current_address)?;
+
+                self.set_nz(self.a.wrapping_sub(val));
+                self.sf.set(StatusFlags::CARRY, self.a >= val);
+
+                self.finalise_execution()
+            }
+            Instruction::CPX => {
+                assert_eq!(self.exec_cycle, 0);
+
+                let val = bus.read(self.current_address)?;
+
+                self.set_nz(self.x.wrapping_sub(val));
+                self.sf.set(StatusFlags::CARRY, self.x >= val);
+
+                self.finalise_execution()
+            }
+            Instruction::CPY => {
+                assert_eq!(self.exec_cycle, 0);
+
+                let val = bus.read(self.current_address)?;
+
+                self.set_nz(self.y.wrapping_sub(val));
+                self.sf.set(StatusFlags::CARRY, self.y >= val);
+
+                self.finalise_execution()
+            }
+            Instruction::INC => {
+                match self.exec_cycle {
+                    0 => self.pointer = bus.read(self.current_address)?,
+                    1 => {
+                        bus.write(self.current_address, self.pointer)?;
+                        self.pointer = self.pointer.wrapping_add(1);
+                    }
+                    2 => {
+                        bus.write(self.current_address, self.pointer)?;
+                        self.set_nz(self.pointer);
+                        self.finalise_execution()
+                    }
+                    _ => return Err("Wrong cycle for instruction")
+                }
+            }
+            Instruction::INX => {
+                assert_eq!(self.exec_cycle, 0);
+                self.x = self.x.wrapping_add(1);
+                self.set_nz(self.x);
+                self.finalise_execution()
+            }
+            Instruction::INY => {
+                assert_eq!(self.exec_cycle, 0);
+                self.y = self.y.wrapping_add(1);
+                self.set_nz(self.y);
+                self.finalise_execution()
+            }
             Instruction::NOP => {}
         }
 
@@ -657,6 +714,8 @@ impl CPU {
             0x08 => Some(Instruction::PHP),
             0x68 => Some(Instruction::PLA),
             0x28 => Some(Instruction::PLP),
+            0xE8 => Some(Instruction::INX),
+            0xC8 => Some(Instruction::INY),
             0xEA => Some(Instruction::NOP),
             _ => None,
         };
@@ -726,7 +785,7 @@ impl CPU {
                 0b100 => Instruction::STA,
                 0b101 => Instruction::LDA,
                 // todo implement
-                // 0b110 => Instruction::CMP,
+                0b110 => Instruction::CMP,
                 // 0b111 => Instruction::SBC,
                 _ => {
                     return Err(
@@ -744,7 +803,7 @@ impl CPU {
                 0b101 => Instruction::LDX,
                 // todo implement
                 // 0b110 => Instruction::DEC,
-                // 0b111 => Instruction::INC,
+                0b111 => Instruction::INC,
                 _ => {
                     return Err(
                         "Encountered malformed instruction while decoding: wrong operation",
@@ -759,8 +818,8 @@ impl CPU {
                 0b100 => Instruction::STY,
                 0b101 => Instruction::LDY,
                 // todo implement
-                // 0b110 => Instruction::CPY,
-                // 0b111 => Instruction::CPX,
+                0b110 => Instruction::CPY,
+                0b111 => Instruction::CPX,
                 _ => {
                     return Err(
                         "Encountered malformed instruction while decoding: wrong operation",

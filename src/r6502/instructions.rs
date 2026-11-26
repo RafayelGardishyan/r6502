@@ -7,11 +7,12 @@ pub enum Instruction {
     PHA, PHP, PLA, PLP,
     AND, EOR, ORA,
     BIT,
-    ADC,
+    ADC, CMP, CPX, CPY,
+    INC, INX, INY,
     NOP
 }
 
-pub const READ_ONLY: [Instruction; 7] = [Instruction::LDA, Instruction::LDX, Instruction::LDY, Instruction::AND, Instruction::ORA, Instruction::EOR, Instruction::ADC];
+pub const READ_ONLY: [Instruction; 10] = [Instruction::LDA, Instruction::LDX, Instruction::LDY, Instruction::AND, Instruction::ORA, Instruction::EOR, Instruction::ADC, Instruction::CMP, Instruction::CPX, Instruction::CPY];
 
 // LDA
 pub const LDA_IMM: u8 = 0xA9;
@@ -113,3 +114,32 @@ pub const ADC_ABX: u8 = 0x7D;
 pub const ADC_ABY: u8 = 0x79;
 pub const ADC_IDX: u8 = 0x61;
 pub const ADC_IDY: u8 = 0x71;
+
+// CMP
+pub const CMP_IMM: u8 = 0xC9;
+pub const CMP_ZP: u8 = 0xC5;
+pub const CMP_ZPX: u8 = 0xD5;
+pub const CMP_ABS: u8 = 0xCD;
+pub const CMP_ABX: u8 = 0xDD;
+pub const CMP_ABY: u8 = 0xD9;
+pub const CMP_IDX: u8 = 0xC1;
+pub const CMP_IDY: u8 = 0xD1;
+
+// CPX
+pub const CPX_IMM: u8 = 0xE0;
+pub const CPX_ZP: u8 = 0xE4;
+pub const CPX_ABS: u8 = 0xEC;
+
+// CPY
+pub const CPY_IMM: u8 = 0xC0;
+pub const CPY_ZP: u8 = 0xC4;
+pub const CPY_ABS: u8 = 0xCC;
+
+// INC
+pub const INC_ZP: u8 = 0xE6;
+pub const INC_ZPX: u8 = 0xF6;
+pub const INC_ABS: u8 = 0xEE;
+pub const INC_ABX: u8 = 0xFE;
+
+pub const INX: u8 = 0xE8;
+pub const INY: u8 = 0xC8;

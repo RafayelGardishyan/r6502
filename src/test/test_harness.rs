@@ -410,4 +410,95 @@ mod json_tests {
     fn test_adc_idy() {
         run_opcode_tests(ADC_IDY);
     }
+
+    // CMP
+    #[test]
+    fn test_cmp_imm() {
+        run_opcode_tests(CMP_IMM);
+    }
+    #[test]
+    fn test_cmp_zp() {
+        run_opcode_tests(CMP_ZP);
+    }
+    #[test]
+    fn test_cmp_zpx() {
+        run_opcode_tests(CMP_ZPX);
+    }
+    #[test]
+    fn test_cmp_abs() {
+        run_opcode_tests(CMP_ABS);
+    }
+    #[test]
+    fn test_cmp_abx() {
+        run_opcode_tests(CMP_ABX);
+    }
+    #[test]
+    fn test_cmp_aby() {
+        run_opcode_tests(CMP_ABY);
+    }
+    #[test]
+    fn test_cmp_idx() {
+        run_opcode_tests(CMP_IDX);
+    }
+    #[test]
+    fn test_cmp_idy() {
+        run_opcode_tests(CMP_IDY);
+    }
+
+    // CPX
+    #[test]
+    fn test_cpx_imm() {
+        run_opcode_tests(CPX_IMM);
+    }
+    #[test]
+    fn test_cpx_zp() {
+        run_opcode_tests(CPX_ZP);
+    }
+    #[test]
+    fn test_cpx_abs() {
+        run_opcode_tests(CPX_ABS);
+    }
+
+    // CPY
+    #[test]
+    fn test_cpy_imm() {
+        run_opcode_tests(CPY_IMM);
+    }
+    #[test]
+    fn test_cpy_zp() {
+        run_opcode_tests(CPY_ZP);
+    }
+    #[test]
+    fn test_cpy_abs() {
+        run_opcode_tests(CPY_ABS);
+    }
+
+    // INC
+    #[test]
+    fn test_inc_zp() {
+        run_opcode_tests(INC_ZP);
+    }
+    #[test]
+    fn test_inc_zpx() {
+        run_opcode_tests(INC_ZPX);
+    }
+    #[test]
+    fn test_inc_abs() {
+        run_opcode_tests(INC_ABS);
+    }
+    #[test]
+    fn test_inc_abx() {
+        run_opcode_tests(INC_ABX);
+    }
+
+    #[test]
+    fn test_inx() {
+        run_opcode_tests(INX);
+    }
+
+    #[test]
+    fn test_iny() {
+        run_opcode_tests(INY);
+    }
+
 }
