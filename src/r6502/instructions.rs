@@ -9,10 +9,14 @@ pub enum Instruction {
     BIT,
     ADC, CMP, CPX, CPY,
     INC, INX, INY,
+    DEC, DEX, DEY,
+    ASL, LSR, ROR, ROL,
     NOP
 }
 
 pub const READ_ONLY: [Instruction; 10] = [Instruction::LDA, Instruction::LDX, Instruction::LDY, Instruction::AND, Instruction::ORA, Instruction::EOR, Instruction::ADC, Instruction::CMP, Instruction::CPX, Instruction::CPY];
+
+pub const NOP: u8 = 0xEA;
 
 // LDA
 pub const LDA_IMM: u8 = 0xA9;
@@ -143,3 +147,40 @@ pub const INC_ABX: u8 = 0xFE;
 
 pub const INX: u8 = 0xE8;
 pub const INY: u8 = 0xC8;
+
+// DEC
+pub const DEC_ZP: u8 = 0xC6;
+pub const DEC_ZPX: u8 = 0xD6;
+pub const DEC_ABS: u8 = 0xCE;
+pub const DEC_ABX: u8 = 0xDE;
+
+pub const DEX: u8 = 0xCA;
+pub const DEY: u8 = 0x88;
+
+// ASL
+pub const ASL: u8 = 0x0A;
+pub const ASL_ZP: u8 = 0x06;
+pub const ASL_ZPX: u8 = 0x16;
+pub const ASL_ABS: u8 = 0x0E;
+pub const ASL_ABX: u8 = 0x1E;
+
+// LSR
+pub const LSR: u8 = 0x4A;
+pub const LSR_ZP: u8 = 0x46;
+pub const LSR_ZPX: u8 = 0x56;
+pub const LSR_ABS: u8 = 0x4E;
+pub const LSR_ABX: u8 = 0x5E;
+
+// ROR
+pub const ROR: u8 = 0x2A;
+pub const ROR_ZP: u8 = 0x26;
+pub const ROR_ZPX: u8 = 0x36;
+pub const ROR_ABS: u8 = 0x2E;
+pub const ROR_ABX: u8 = 0x3E;
+
+// ROL
+pub const ROL: u8 = 0x6A;
+pub const ROL_ZP: u8 = 0x66;
+pub const ROL_ZPX: u8 = 0x76;
+pub const ROL_ABS: u8 = 0x6E;
+pub const ROL_ABX: u8 = 0x7E;

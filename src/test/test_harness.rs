@@ -501,4 +501,119 @@ mod json_tests {
         run_opcode_tests(INY);
     }
 
+    // DEX
+    #[test]
+    fn test_dec_zp() {
+        run_opcode_tests(DEC_ZP);
+    }
+    #[test]
+    fn test_dec_zpx() {
+        run_opcode_tests(DEC_ZPX);
+    }
+    #[test]
+    fn test_dec_abs() {
+        run_opcode_tests(DEC_ABS);
+    }
+    #[test]
+    fn test_dec_abx() {
+        run_opcode_tests(DEC_ABX);
+    }
+
+    #[test]
+    fn test_dex() {
+        run_opcode_tests(DEX);
+    }
+
+    #[test]
+    fn test_dey() {
+        run_opcode_tests(DEY);
+    }
+
+    // ASL
+    #[test]
+    fn test_asl() {
+        run_opcode_tests(ASL);
+    }
+    #[test]
+    fn test_asl_zp() {
+        run_opcode_tests(ASL_ZP);
+    }
+    #[test]
+    fn test_asl_zpx() {
+        run_opcode_tests(ASL_ZPX);
+    }
+    #[test]
+    fn test_asl_abs() {
+        run_opcode_tests(ASL_ABS);
+    }
+    #[test]
+    fn test_asl_abx() {
+        run_opcode_tests(ASL_ABX);
+    }
+
+    // LSR
+    #[test]
+    fn test_lsr() {
+        run_opcode_tests(LSR);
+    }
+    #[test]
+    fn test_lsr_zp() {
+        run_opcode_tests(LSR_ZP);
+    }
+    #[test]
+    fn test_lsr_zpx() {
+        run_opcode_tests(LSR_ZPX);
+    }
+    #[test]
+    fn test_lsr_abs() {
+        run_opcode_tests(LSR_ABS);
+    }
+    #[test]
+    fn test_lsr_abx() {
+        run_opcode_tests(LSR_ABX);
+    }
+
+    // ROR
+    #[test]
+    fn test_ror() {
+        run_opcode_tests(ROR);
+    }
+    #[test]
+    fn test_ror_zp() {
+        run_opcode_tests(ROR_ZP);
+    }
+    #[test]
+    fn test_ror_zpx() {
+        run_opcode_tests(ROR_ZPX);
+    }
+    #[test]
+    fn test_ror_abs() {
+        run_opcode_tests(ROR_ABS);
+    }
+    #[test]
+    fn test_ror_abx() {
+        run_opcode_tests(ROR_ABX);
+    }
+
+    // ROL
+    #[test]
+    fn test_rol() {
+        run_opcode_tests(ROL);
+    }
+    #[test]
+    fn test_rol_zp() {
+        run_opcode_tests(ROL_ZP);
+    }
+    #[test]
+    fn test_rol_zpx() {
+        run_opcode_tests(ROL_ZPX);
+    }
+    #[test]
+    fn test_rol_abs() {
+        run_opcode_tests(ROL_ABS);
+    }
+    #[test]
+    fn test_rol_abx() {
+        run_opcode_tests(ROL_ABX);
+    }
 }

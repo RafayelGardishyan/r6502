@@ -1,5 +1,5 @@
 use std::cmp::PartialEq;
-use crate::r6502::instructions::{Instruction, READ_ONLY};
+use crate::r6502::instructions::*;
 use std::fmt;
 use std::fmt::Formatter;
 
@@ -9,6 +9,7 @@ pub type Word = u16;
 pub type Bit = bool;
 pub const ZERO: Bit = false;
 pub const ONE: Bit = true;
+
 
 pub const MAX_MEMORY: usize = 1024 * 64; // 64 Kb
 pub type EmulatorResult<T> = std::result::Result<T, &'static str>;
@@ -537,6 +538,142 @@ impl CPU {
                 self.set_nz(self.y);
                 self.finalise_execution()
             }
+            Instruction::DEC => {
+                match self.exec_cycle {
+                    0 => self.pointer = bus.read(self.current_address)?,
+                    1 => {
+                        bus.write(self.current_address, self.pointer)?;
+                        self.pointer = self.pointer.wrapping_sub(1);
+                    }
+                    2 => {
+                        bus.write(self.current_address, self.pointer)?;
+                        self.set_nz(self.pointer);
+                        self.finalise_execution()
+                    }
+                    _ => return Err("Wrong cycle for instruction")
+                }
+            }
+            Instruction::DEX => {
+                assert_eq!(self.exec_cycle, 0);
+                self.x = self.x.wrapping_sub(1);
+                self.set_nz(self.x);
+                self.finalise_execution()
+            }
+            Instruction::DEY => {
+                assert_eq!(self.exec_cycle, 0);
+                self.y = self.y.wrapping_sub(1);
+                self.set_nz(self.y);
+                self.finalise_execution()
+            }
+            Instruction::ASL => {
+                if self.current_addressing_mode == AddressingMode::Accumulator {
+                    assert_eq!(self.exec_cycle, 0);
+                    self.sf.set(StatusFlags::CARRY, Self::is_set_bit(self.a, 7));
+                    self.a <<= 1;
+                    self.set_nz(self.a);
+                    self.finalise_execution();
+                } else {
+                    match self.exec_cycle {
+                        0 => self.pointer = bus.read(self.current_address)?,
+                        1 => {
+                            bus.write(self.current_address, self.pointer)?;
+                            self.sf.set(StatusFlags::CARRY, Self::is_set_bit(self.pointer, 7));
+                            self.pointer <<= 1;
+                        }
+                        2 => {
+                            bus.write(self.current_address, self.pointer)?;
+                            self.set_nz(self.pointer);
+                            self.finalise_execution();
+                        }
+                        _ => return Err("Wrong cycle for instruction")
+                    }
+                }
+            }
+            Instruction::LSR => {
+                if self.current_addressing_mode == AddressingMode::Accumulator {
+                    assert_eq!(self.exec_cycle, 0);
+                    self.sf.set(StatusFlags::CARRY, Self::is_set_bit(self.a, 0));
+                    self.a >>= 1;
+                    self.set_nz(self.a);
+                    self.finalise_execution();
+                } else {
+                    match self.exec_cycle {
+                        0 => self.pointer = bus.read(self.current_address)?,
+                        1 => {
+                            bus.write(self.current_address, self.pointer)?;
+                            self.sf.set(StatusFlags::CARRY, Self::is_set_bit(self.pointer, 0));
+                            self.pointer >>= 1;
+                        }
+                        2 => {
+                            bus.write(self.current_address, self.pointer)?;
+                            self.set_nz(self.pointer);
+                            self.finalise_execution();
+                        }
+                        _ => return Err("Wrong cycle for instruction")
+                    }
+                }
+            }
+            Instruction::ROR => {
+                if self.current_addressing_mode == AddressingMode::Accumulator {
+                    assert_eq!(self.exec_cycle, 0);
+
+                    let old_carry = self.sf.get(StatusFlags::CARRY);
+
+                    self.sf.set(StatusFlags::CARRY, Self::is_set_bit(self.a, 0));
+                    self.a = (self.a >> 1) | ((old_carry as u8) << 7);
+
+                    self.set_nz(self.a);
+                    self.finalise_execution();
+                } else {
+                    match self.exec_cycle {
+                        0 => self.pointer = bus.read(self.current_address)?,
+                        1 => {
+                            bus.write(self.current_address, self.pointer)?;
+                            let old_carry = self.sf.get(StatusFlags::CARRY);
+
+                            self.sf.set(StatusFlags::CARRY, Self::is_set_bit(self.pointer, 0));
+                            self.pointer = (self.pointer >> 1) | ((old_carry as u8) << 7);
+                        }
+                        2 => {
+                            bus.write(self.current_address, self.pointer)?;
+                            self.set_nz(self.pointer);
+                            self.finalise_execution();
+                        }
+                        _ => return Err("Wrong cycle for instruction")
+                    }
+                }
+            }
+            Instruction::ROL => {
+                if self.current_addressing_mode == AddressingMode::Accumulator {
+                    assert_eq!(self.exec_cycle, 0);
+
+                    let old_carry = self.sf.get(StatusFlags::CARRY);
+
+                    self.sf.set(StatusFlags::CARRY, Self::is_set_bit(self.a, 7));
+                    self.a = (self.a << 1) | (old_carry as u8);
+
+                    self.set_nz(self.a);
+                    self.finalise_execution();
+                } else {
+                    match self.exec_cycle {
+                        0 => self.pointer = bus.read(self.current_address)?,
+                        1 => {
+                            bus.write(self.current_address, self.pointer)?;
+
+                            let old_carry = self.sf.get(StatusFlags::CARRY);
+
+                            self.sf.set(StatusFlags::CARRY, Self::is_set_bit(self.pointer, 7));
+                            self.pointer = (self.pointer << 1) | (old_carry as u8);
+                        }
+                        2 => {
+                            bus.write(self.current_address, self.pointer)?;
+                            self.set_nz(self.pointer);
+                            self.finalise_execution();
+                        }
+                        _ => return Err("Wrong cycle for instruction")
+                    }
+                }
+            }
             Instruction::NOP => {}
         }
 
@@ -704,19 +841,21 @@ impl CPU {
         let aaa = (opcode >> 5) & 0x07;
 
         let implied_instruction = match opcode {
-            0xAA => Some(Instruction::TAX),
-            0xA8 => Some(Instruction::TAY),
-            0x8A => Some(Instruction::TXA),
-            0x98 => Some(Instruction::TYA),
-            0xBA => Some(Instruction::TSX),
-            0x9A => Some(Instruction::TXS),
-            0x48 => Some(Instruction::PHA),
-            0x08 => Some(Instruction::PHP),
-            0x68 => Some(Instruction::PLA),
-            0x28 => Some(Instruction::PLP),
-            0xE8 => Some(Instruction::INX),
-            0xC8 => Some(Instruction::INY),
-            0xEA => Some(Instruction::NOP),
+            TAX => Some(Instruction::TAX),
+            TAY => Some(Instruction::TAY),
+            TXA => Some(Instruction::TXA),
+            TYA => Some(Instruction::TYA),
+            TSX => Some(Instruction::TSX),
+            TXS => Some(Instruction::TXS),
+            PHA => Some(Instruction::PHA),
+            PHP => Some(Instruction::PHP),
+            PLA => Some(Instruction::PLA),
+            PLP => Some(Instruction::PLP),
+            INX => Some(Instruction::INX),
+            INY => Some(Instruction::INY),
+            DEX => Some(Instruction::DEX),
+            DEY => Some(Instruction::DEY),
+            NOP => Some(Instruction::NOP),
             _ => None,
         };
 
@@ -795,14 +934,13 @@ impl CPU {
             },
             0b10 => match aaa {
                 // todo implement
-                // 0b000 => Instruction::ASL,
-                // 0b001 => Instruction::ROL,
-                // 0b010 => Instruction::LSR,
-                // 0b011 => Instruction::ROR,
+                0b000 => Instruction::ASL,
+                0b001 => Instruction::ROL,
+                0b010 => Instruction::LSR,
+                0b011 => Instruction::ROR,
                 0b100 => Instruction::STX,
                 0b101 => Instruction::LDX,
-                // todo implement
-                // 0b110 => Instruction::DEC,
+                0b110 => Instruction::DEC,
                 0b111 => Instruction::INC,
                 _ => {
                     return Err(
@@ -854,7 +992,8 @@ impl CPU {
         if self.current_addressing_mode == AddressingMode::Immediate {
             self.current_address = self.pc;
             self.increment_pc();
-
+            self.address_ready = true;
+        } else if self.current_addressing_mode == AddressingMode::Accumulator {
             self.address_ready = true;
         }
 
